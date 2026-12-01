@@ -120,8 +120,8 @@
 }
 
 .unit {
-  font-size: 25rpx;
-  font-weight: 500;
+  font-size: var(--fs-md, 31rpx);
+  font-weight: 600;
   color: #5E6C80;
   margin-left: 4rpx;
 }

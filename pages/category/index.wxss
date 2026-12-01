@@ -380,10 +380,14 @@
 }
 
 .unit {
-  font-size: 22rpx;
+  font-size: 30rpx;
   color: var(--muted);
-  font-weight: 500;
-  margin-left: 2rpx;
+  font-weight: 600;
+  margin-left: 4rpx;
+}
+
+.font-normal .unit {
+  font-size: 26rpx;
 }
 
 .spec-btn {
