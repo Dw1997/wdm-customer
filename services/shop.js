@@ -102,14 +102,6 @@ function getWxPayStatus(outTradeNo) {
   });
 }
 
-function mockConfirmWxPay(outTradeNo) {
-  return request({
-    url: '/shop/wx-pay/' + encodeURIComponent(outTradeNo) + '/mock-confirm',
-    method: 'POST',
-    idempotent: true
-  });
-}
-
 function getProfile() {
   return request({ url: '/shop/profile', silent: true });
 }
@@ -165,7 +157,6 @@ module.exports = {
   cancelOrder,
   createWxPayPrepay,
   getWxPayStatus,
-  mockConfirmWxPay,
   getProfile,
   getShareCode,
   getMyReferrals,

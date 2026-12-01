@@ -1,4 +1,4 @@
-const { createWxPayPrepay, getWxPayStatus, mockConfirmWxPay } = require('../services/shop');
+const { createWxPayPrepay, getWxPayStatus } = require('../services/shop');
 const { generateIdempotencyKey } = require('./step');
 
 function requestWechatPayment(payParams) {
@@ -11,20 +11,6 @@ function requestWechatPayment(payParams) {
       paySign: payParams.paySign,
       success: resolve,
       fail: reject
-    });
-  });
-}
-
-function showMockPayModal(totalAmount, orderCount) {
-  return new Promise((resolve) => {
-    wx.showModal({
-      title: '模拟微信支付（开发模式）',
-      content: `即将支付 ${orderCount} 笔订单，合计 ¥${Number(totalAmount || 0).toFixed(2)}。\n商户号申请期间使用模拟支付验证全链路入账。`,
-      confirmText: '确认支付',
-      confirmColor: '#07C160',
-      cancelText: '取消',
-      success: (res) => resolve(Boolean(res.confirm)),
-      fail: () => resolve(false)
     });
   });
 }
@@ -71,23 +57,6 @@ async function payOrders(orderIds) {
 
   if (!prepay || !prepay.out_trade_no) {
     return { paid: false };
-  }
-
-  // 开发/测试期 Mock 模式
-  if (prepay.mock_mode) {
-    const confirmed = await showMockPayModal(prepay.total_amount, prepay.order_count);
-    if (!confirmed) {
-      wx.showToast({ title: '已取消支付', icon: 'none' });
-      return { paid: false, cancelled: true };
-    }
-    wx.showLoading({ title: '确认入账中...', mask: true });
-    try {
-      const status = await mockConfirmWxPay(prepay.out_trade_no);
-      wx.showToast({ title: '支付成功', icon: 'success' });
-      return { paid: Boolean(status && status.status === 'paid'), status };
-    } finally {
-      wx.hideLoading();
-    }
   }
 
   // 正式微信小程序支付
