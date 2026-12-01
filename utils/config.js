@@ -3,8 +3,8 @@
  */
 const BASE_URLS = {
   develop: 'http://127.0.0.1:9020/api/v1',
-  trial: 'https://twdm.dwhhh.cn/api/v1',
-  release: 'https://pwdm.dwhhh.cn/api/v1'
+  trial: 'https://sitwdm.dwhhh.cn/api/v1',
+  release: 'https://wdm.dwhhh.cn/api/v1'
 };
 
 function getBaseUrl() {

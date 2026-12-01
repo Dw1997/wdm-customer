@@ -49,6 +49,7 @@ Page({
     userClearedCoupon: false,
     remark: '',
     payMethod: 'credit', // credit（记账） | wxpay（立即微信支付）
+    onlinePayEnabled: true,
     loading: true,
     submitting: false,
     idempotencyKey: ''
@@ -113,10 +114,13 @@ Page({
       const freightLines = (opt && opt.freight_lines) || [];
       const rawCoupons = (opt && opt.available_coupons) || [];
       const recId = (opt && opt.recommended_coupon_id) || null;
+      const onlinePayEnabled = !opt || opt.online_pay_enabled !== false;
 
       this.setData({
         options: opt,
         customer: (opt && opt.customer) || app.globalData.customer || {},
+        onlinePayEnabled,
+        payMethod: onlinePayEnabled ? this.data.payMethod : 'credit',
         deliveryMode: defaultMode,
         selectedTripIndex: 0,
         selectedLineIndex: 0,
@@ -336,6 +340,7 @@ Page({
   },
 
   selectPayMethod(e) {
+    if (!this.data.onlinePayEnabled) return;
     const method = e.currentTarget.dataset.method;
     if (!method || method === this.data.payMethod) return;
     this.setData({ payMethod: method });
