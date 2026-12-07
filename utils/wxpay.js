@@ -63,6 +63,7 @@ async function payOrders(orderIds) {
   try {
     await requestWechatPayment(prepay.pay_params);
   } catch (err) {
+    console.error('[wxpay] requestPayment fail:', err);
     const msg = (err && err.errMsg) || '';
     if (msg.includes('cancel')) {
       wx.showToast({ title: '已取消支付，可在订单列表继续付款', icon: 'none', duration: 2400 });
