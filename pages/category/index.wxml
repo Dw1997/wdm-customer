@@ -5,7 +5,7 @@
       <text class="search-ico">🔍</text>
       <input
         class="search-input"
-        placeholder="搜商品名 / 货号（如 花椒、白糖）"
+        placeholder="搜商品名 / 首字母 / 货号（如 hj、花椒）"
         value="{{keyword}}"
         confirm-type="search"
         bindinput="onSearchInput"
