@@ -1,4 +1,4 @@
-<view class="page-root order-page {{fontClass}} {{onlinePayEnabled && selectedCount > 0 ? 'has-batch-bar' : ''}}">
+<view class="page-root order-page {{fontClass}} {{selectedCount > 0 ? 'has-batch-bar' : ''}}">
   <!-- 状态筛选条 -->
   <scroll-view class="filter-bar" scroll-x>
     <view class="filter-inner">
@@ -36,14 +36,14 @@
       <!-- 审批中大号置顶横幅 -->
       <view wx:if="{{item.status === 'pending_approval'}}" class="appr-banner">
         <text class="appr-big">审批中</text>
-        <text wx:if="{{onlinePayEnabled}}" class="appr-step">直接微信支付可免审批发货</text>
+        <text class="appr-step">直接微信支付可免审批发货</text>
       </view>
 
       <view class="o-body">
         <view class="o-top">
           <view class="o-top-left">
             <view
-              wx:if="{{onlinePayEnabled && item.can_pay}}"
+              wx:if="{{item.can_pay}}"
               class="o-check {{item.checked ? 'on' : ''}}"
               data-id="{{item.id}}"
               catchtap="toggleSelectOrder"
@@ -75,7 +75,7 @@
             <view class="amt-val">¥{{item.can_pay ? item.unpaidAmountText : item.totalAmountText}}</view>
           </view>
           <view class="o-acts" catchtap="noop">
-            <view wx:if="{{onlinePayEnabled && item.can_pay}}" class="act-wx" data-id="{{item.id}}" bindtap="onPaySingle">去支付</view>
+            <view wx:if="{{item.can_pay}}" class="act-wx" data-id="{{item.id}}" bindtap="onPaySingle">去支付</view>
             <view wx:if="{{item.can_cancel}}" class="act-o" data-id="{{item.id}}" bindtap="onCancelOrder">取消</view>
             <view wx:elif="{{!item.can_pay}}" class="act-o" data-id="{{item.id}}" bindtap="onReorder">再来一单</view>
             <view class="act-p" data-id="{{item.id}}" bindtap="goDetail">详情</view>
@@ -86,7 +86,7 @@
   </view>
 
   <!-- 底部勾选合并支付汇总栏 -->
-  <view wx:if="{{onlinePayEnabled && selectedCount > 0}}" class="batch-bar">
+  <view wx:if="{{selectedCount > 0}}" class="batch-bar">
     <view class="batch-left" bindtap="toggleSelectAll">
       <view class="o-check {{allPayableSelected ? 'on' : ''}}">
         <text wx:if="{{allPayableSelected}}">✓</text>

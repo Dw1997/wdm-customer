@@ -1,5 +1,5 @@
 const app = getApp();
-const { getOrderDetail, cancelOrder, addCartItem, getProfile } = require('../../services/shop');
+const { getOrderDetail, cancelOrder, addCartItem } = require('../../services/shop');
 const { generateIdempotencyKey } = require('../../utils/step');
 const { thumbImage } = require('../../utils/image');
 const { payOrders } = require('../../utils/wxpay');
@@ -38,8 +38,7 @@ Page({
     paidAmountText: '0.00',
     unpaidAmountText: '0.00',
     canPay: false,
-    paying: false,
-    onlinePayEnabled: true
+    paying: false
   },
 
   onLoad(options) {
@@ -51,16 +50,7 @@ Page({
       fontClass: app.globalData.fontClass,
       customer: app.globalData.customer || {}
     });
-    await Promise.all([this.loadDetail(), this.loadPaySwitch()]);
-  },
-
-  async loadPaySwitch() {
-    try {
-      const profile = await getProfile();
-      this.setData({ onlinePayEnabled: !profile || profile.online_pay_enabled !== false });
-    } catch (e) {
-      // 获取失败降级默认开启
-    }
+    await this.loadDetail();
   },
 
   async loadDetail() {
@@ -107,7 +97,7 @@ Page({
   },
 
   async onPayNow() {
-    if (!this.data.onlinePayEnabled || this.data.paying || !this.data.canPay) return;
+    if (this.data.paying || !this.data.canPay) return;
     this.setData({ paying: true });
     try {
       const res = await payOrders([this.data.orderId]);

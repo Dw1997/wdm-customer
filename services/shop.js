@@ -95,6 +95,16 @@ function createWxPayPrepay(orderIds, idempotencyKey) {
   });
 }
 
+function createWxPayCheckout(payload, idempotencyKey) {
+  return request({
+    url: '/shop/wx-pay/checkout',
+    method: 'POST',
+    data: payload,
+    idempotent: true,
+    idempotencyKey
+  });
+}
+
 function getWxPayStatus(outTradeNo) {
   return request({
     url: '/shop/wx-pay/' + encodeURIComponent(outTradeNo) + '/status',
@@ -156,6 +166,7 @@ module.exports = {
   getOrderDetail,
   cancelOrder,
   createWxPayPrepay,
+  createWxPayCheckout,
   getWxPayStatus,
   getProfile,
   getShareCode,

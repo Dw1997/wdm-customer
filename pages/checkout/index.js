@@ -2,7 +2,7 @@ const app = getApp();
 const { getCart, getCheckoutOptions, createOrder } = require('../../services/shop');
 const { generateIdempotencyKey } = require('../../utils/step');
 const { thumbImage } = require('../../utils/image');
-const { payOrders } = require('../../utils/wxpay');
+const { payCheckout } = require('../../utils/wxpay');
 
 function formatCheckoutItem(it) {
   const price = Number(it.price || 0);
@@ -49,7 +49,8 @@ Page({
     userClearedCoupon: false,
     remark: '',
     payMethod: 'credit', // credit（记账） | wxpay（立即微信支付）
-    onlinePayEnabled: true,
+    checkoutWxpayEnabled: true,
+    checkoutCreditEnabled: true,
     loading: true,
     submitting: false,
     idempotencyKey: ''
@@ -114,13 +115,21 @@ Page({
       const freightLines = (opt && opt.freight_lines) || [];
       const rawCoupons = (opt && opt.available_coupons) || [];
       const recId = (opt && opt.recommended_coupon_id) || null;
-      const onlinePayEnabled = !opt || opt.online_pay_enabled !== false;
+      const checkoutWxpayEnabled = !opt || opt.checkout_wxpay_enabled !== false;
+      const checkoutCreditEnabled = !opt || opt.checkout_credit_enabled !== false;
+      let nextPayMethod = this.data.payMethod;
+      if (checkoutWxpayEnabled && !checkoutCreditEnabled) {
+        nextPayMethod = 'wxpay';
+      } else if (!checkoutWxpayEnabled && checkoutCreditEnabled) {
+        nextPayMethod = 'credit';
+      }
 
       this.setData({
         options: opt,
         customer: (opt && opt.customer) || app.globalData.customer || {},
-        onlinePayEnabled,
-        payMethod: onlinePayEnabled ? this.data.payMethod : 'credit',
+        checkoutWxpayEnabled,
+        checkoutCreditEnabled,
+        payMethod: nextPayMethod,
         deliveryMode: defaultMode,
         selectedTripIndex: 0,
         selectedLineIndex: 0,
@@ -340,10 +349,11 @@ Page({
   },
 
   selectPayMethod(e) {
-    if (!this.data.onlinePayEnabled) return;
+    if (!this.data.checkoutWxpayEnabled || !this.data.checkoutCreditEnabled) return;
     const method = e.currentTarget.dataset.method;
     if (!method || method === this.data.payMethod) return;
     this.setData({ payMethod: method });
+    this.refreshIdempotencyKey();
   },
 
   callSales() {
@@ -392,20 +402,47 @@ Page({
 
     this.setData({ submitting: true, submitError: '' });
     try {
+      if (this.data.payMethod === 'wxpay') {
+        const payRes = await payCheckout(payload, idempotencyKey);
+        if (payRes && payRes.paid) {
+          wx.removeStorageSync('wdm_checkout_items');
+          await app.refreshCartBadge();
+          const st = payRes.status || {};
+          if (st.checkout_error) {
+            wx.showModal({
+              title: '已收款，订单未能生成',
+              content: '已收款，订单未能生成，业务员会联系您处理（' + st.checkout_error + '）',
+              showCancel: false,
+              success: () => {
+                wx.switchTab({ url: '/pages/order-list/index' });
+              }
+            });
+            return;
+          }
+          const orderId = Array.isArray(st.order_ids) && st.order_ids.length ? st.order_ids[0] : null;
+          wx.showToast({ title: '支付成功，订单已生成', icon: 'success' });
+          if (orderId) {
+            wx.redirectTo({ url: '/pages/order-detail/index?id=' + orderId });
+          } else {
+            wx.switchTab({ url: '/pages/order-list/index' });
+          }
+          return;
+        }
+        // 未支付（取消/失败/确认中）：不生成订单，留在确认页并刷新幂等键方便重新提交
+        this.setData({ submitting: false });
+        this.refreshIdempotencyKey();
+        if (payRes && payRes.cancelled) {
+          wx.showToast({ title: '未支付，订单未生成', icon: 'none', duration: 2400 });
+        } else if (payRes && payRes.pending) {
+          wx.showToast({ title: '支付结果确认中，请稍后在订单列表查看', icon: 'none', duration: 2600 });
+        }
+        return;
+      }
+
       const res = await createOrder(payload, idempotencyKey);
       wx.removeStorageSync('wdm_checkout_items');
       await app.refreshCartBadge();
       const order = (res && res.order) || {};
-
-      if (this.data.payMethod === 'wxpay' && order.id && Number(order.unpaid_amount || order.payable_amount || 0) > 0) {
-        try {
-          await payOrders([order.id]);
-        } catch (payErr) {
-          // 支付失败或取消不影响已创建的订单，跳转详情后可随时继续支付
-        }
-        wx.redirectTo({ url: '/pages/order-detail/index?id=' + order.id });
-        return;
-      }
 
       wx.showToast({
         title: order.status === 'pending_approval' ? '已提交，订单审批中' : '下单成功，等待配送',

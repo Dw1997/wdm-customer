@@ -1,5 +1,5 @@
 const app = getApp();
-const { getOrders, cancelOrder, addCartItem, getProfile } = require('../../services/shop');
+const { getOrders, cancelOrder, addCartItem } = require('../../services/shop');
 const { generateIdempotencyKey } = require('../../utils/step');
 const { hasToken } = require('../../utils/request');
 const { payOrders } = require('../../utils/wxpay');
@@ -42,8 +42,7 @@ Page({
     page: 1,
     hasMore: false,
     loading: false,
-    isLoggedIn: false,
-    onlinePayEnabled: true
+    isLoggedIn: false
   },
 
   async onShow() {
@@ -63,22 +62,7 @@ Page({
       return;
     }
     this.setData({ isLoggedIn: true });
-    await Promise.all([this.loadOrders(true), this.loadProfile()]);
-  },
-
-  async loadProfile() {
-    try {
-      const profile = await getProfile();
-      const onlinePayEnabled = !profile || profile.online_pay_enabled !== false;
-      if (this.data.onlinePayEnabled !== onlinePayEnabled) {
-        this.setData({ onlinePayEnabled });
-      }
-      if (!onlinePayEnabled) {
-        this.syncSelection(this.data.orders, []);
-      }
-    } catch (e) {
-      // 获取失败保持默认，不影响订单列表加载
-    }
+    await this.loadOrders(true);
   },
 
   goLogin() {
@@ -92,7 +76,7 @@ Page({
 
   syncSelection(orders, rawSelectedIds) {
     const validPayableIds = new Set(
-      this.data.onlinePayEnabled ? orders.filter((o) => o.can_pay).map((o) => Number(o.id)) : []
+      orders.filter((o) => o.can_pay).map((o) => Number(o.id))
     );
     const nextIds = (rawSelectedIds || [])
       .map((id) => Number(id))
@@ -158,7 +142,6 @@ Page({
   },
 
   toggleSelectOrder(e) {
-    if (!this.data.onlinePayEnabled) return;
     const id = Number(e.currentTarget.dataset.id);
     const current = new Set(this.data.selectedIds);
     if (current.has(id)) {
@@ -179,7 +162,7 @@ Page({
   },
 
   async onPaySingle(e) {
-    if (!this.data.onlinePayEnabled || this.data.paying) return;
+    if (this.data.paying) return;
     const id = Number(e.currentTarget.dataset.id);
     if (!id) return;
     this.setData({ paying: true });
@@ -194,7 +177,7 @@ Page({
   },
 
   async onPayBatch() {
-    if (!this.data.onlinePayEnabled || this.data.paying || !this.data.selectedIds.length) return;
+    if (this.data.paying || !this.data.selectedIds.length) return;
     this.setData({ paying: true });
     try {
       const res = await payOrders(this.data.selectedIds);

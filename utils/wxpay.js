@@ -1,4 +1,4 @@
-const { createWxPayPrepay, getWxPayStatus } = require('../services/shop');
+const { createWxPayPrepay, createWxPayCheckout, getWxPayStatus } = require('../services/shop');
 const { generateIdempotencyKey } = require('./step');
 
 function requestWechatPayment(payParams) {
@@ -87,6 +87,50 @@ async function payOrders(orderIds) {
   }
 }
 
+/**
+ * 确认订单页「立即微信支付」：先付款后建单
+ * @param {object} payload 与 POST /shop/orders 相同的下单请求体
+ * @param {string} idempotencyKey
+ * @returns {Promise<{paid: boolean, cancelled?: boolean, pending?: boolean, status?: object}>}
+ */
+async function payCheckout(payload, idempotencyKey) {
+  wx.showLoading({ title: '正在发起支付...', mask: true });
+  let prepay = null;
+  try {
+    prepay = await createWxPayCheckout(payload, idempotencyKey || generateIdempotencyKey());
+  } finally {
+    wx.hideLoading();
+  }
+
+  if (!prepay || !prepay.out_trade_no) {
+    return { paid: false };
+  }
+
+  try {
+    await requestWechatPayment(prepay.pay_params);
+  } catch (err) {
+    console.error('[wxpay] checkout requestPayment fail:', err);
+    const msg = (err && err.errMsg) || '';
+    if (msg.includes('cancel')) {
+      return { paid: false, cancelled: true };
+    }
+    wx.showToast({ title: '调起微信支付失败，请重试', icon: 'none' });
+    return { paid: false };
+  }
+
+  wx.showLoading({ title: '正在确认支付结果...', mask: true });
+  try {
+    const status = await pollPayResult(prepay.out_trade_no);
+    if (status && status.status === 'paid') {
+      return { paid: true, status };
+    }
+    return { paid: false, pending: true, status };
+  } finally {
+    wx.hideLoading();
+  }
+}
+
 module.exports = {
-  payOrders
+  payOrders,
+  payCheckout
 };

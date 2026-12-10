@@ -3,7 +3,7 @@
   <view class="hero hero-{{order.status}}">
     <view class="hero-big">{{statusLabel}}</view>
     <view wx:if="{{order.status === 'pending_approval'}}" class="hero-sub">
-      {{onlinePayEnabled ? '由于额度受限，您的订单正在审批；直接微信支付本单可免审批立即发货' : '由于额度受限，您的订单正在审批中，请等待业务员联系'}}
+      由于额度受限，您的订单正在审批；直接微信支付本单可免审批立即发货
     </view>
     <view wx:elif="{{order.status === 'rejected'}}" class="hero-sub">
       未通过原因：{{order.reject_reason || '请联系业务员了解详情'}}
@@ -81,7 +81,7 @@
   <!-- 底部操作栏 -->
   <view class="foot-bar">
     <view class="btn-outline foot-btn" bindtap="callSales">📞 联系业务员</view>
-    <view wx:if="{{onlinePayEnabled && canPay}}" class="btn-wxpay foot-btn" bindtap="onPayNow">
+    <view wx:if="{{canPay}}" class="btn-wxpay foot-btn" bindtap="onPayNow">
       {{paying ? '支付中...' : '微信支付 ¥' + unpaidAmountText}}
     </view>
     <view wx:elif="{{order.can_cancel}}" class="btn-danger foot-btn" bindtap="onCancel">取消订单</view>
