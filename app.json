@@ -10,7 +10,8 @@
     "pages/debt/index",
     "pages/coupons/index",
     "pages/referrals/index",
-    "pages/login/index"
+    "pages/login/index",
+    "pages/legal/index"
   ],
   "window": {
     "navigationBarBackgroundColor": "#1B4B91",

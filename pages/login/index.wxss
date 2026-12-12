@@ -139,14 +139,14 @@
 }
 
 /* 覆盖微信小程序 style:v2 下 button:not([size='mini']) 的默认宽度限制 */
-button.wx-btn {
+button.login-btn {
   width: 100% !important;
   min-height: 104rpx;
   height: 104rpx;
   margin: 0;
   padding: 0 32rpx;
   border-radius: 52rpx;
-  background: linear-gradient(135deg, #07C160 0%, #06AD56 100%);
+  background: linear-gradient(135deg, #1B4B91 0%, #2B62B8 100%);
   color: #FFFFFF;
   font-size: var(--fs-lg);
   font-weight: 800;
@@ -155,65 +155,68 @@ button.wx-btn {
   align-items: center;
   justify-content: center;
   gap: 16rpx;
-  box-shadow: 0 14rpx 28rpx rgba(7, 193, 96, 0.28);
+  box-shadow: 0 14rpx 28rpx rgba(27, 75, 145, 0.28);
   line-height: 1;
 }
 
-button.wx-btn::after {
+button.login-btn::after {
   border: none;
 }
 
-.wx-btn-hover {
+.login-btn-hover {
   opacity: 0.92;
   transform: scale(0.985);
 }
 
-.wx-btn-loading {
+.login-btn-loading {
   opacity: 0.75;
 }
 
-/* 纯 CSS 微信双气泡图标，替代生硬的 emoji */
-.wx-icon {
-  position: relative;
-  width: 44rpx;
-  height: 38rpx;
+/* 账号密码表单 */
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+  margin-bottom: 32rpx;
+}
+
+.field {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  height: 100rpx;
+  padding: 0 28rpx;
+  background: var(--bg);
+  border: 2rpx solid var(--line);
+  border-radius: 24rpx;
+}
+
+.field-label {
   flex: none;
+  width: 132rpx;
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--muted);
 }
 
-.wx-bubble-lg {
-  position: absolute;
-  left: 0;
-  top: 2rpx;
-  width: 30rpx;
-  height: 24rpx;
-  border-radius: 50%;
-  background: #FFFFFF;
+.field-input {
+  flex: 1;
+  height: 100%;
+  font-size: var(--fs-md);
+  color: var(--ink);
 }
 
-.wx-bubble-lg::after {
-  content: '';
-  position: absolute;
-  left: 4rpx;
-  bottom: -4rpx;
-  width: 0;
-  height: 0;
-  border-top: 8rpx solid #FFFFFF;
-  border-right: 10rpx solid transparent;
+.field-placeholder {
+  color: #9AA8BB;
 }
 
-.wx-bubble-sm {
-  position: absolute;
-  right: 0;
-  bottom: 2rpx;
-  width: 24rpx;
-  height: 20rpx;
-  border-radius: 50%;
-  background: #FFFFFF;
-  border: 3rpx solid #07C160;
-}
-
-.wx-btn-text {
-  white-space: nowrap;
+.mode-switch {
+  margin-top: 6rpx;
+  padding: 16rpx 0;
+  text-align: center;
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  color: var(--primary);
 }
 
 .agree-row {

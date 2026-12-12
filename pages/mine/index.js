@@ -121,6 +121,11 @@ Page({
     wx.navigateTo({ url: '/pages/login/index' });
   },
 
+  goLegal(e) {
+    const type = e.currentTarget.dataset.type === 'terms' ? 'terms' : 'privacy';
+    wx.navigateTo({ url: '/pages/legal/index?type=' + type });
+  },
+
   callSales() {
     const phone = this.data.customer && this.data.customer.sales_phone;
     if (phone) wx.makePhoneCall({ phoneNumber: phone });

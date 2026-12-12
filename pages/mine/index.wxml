@@ -114,7 +114,7 @@
       <view class="addr-tip">送货地点决定配车线路，如需更改请联系业务员。</view>
     </view>
 
-    <!-- 功能与设置（含大字/标准字体切换） -->
+    <!-- 功能与设置（含大字/标准字体切换、协议入口） -->
     <view class="card">
       <view class="menu-row">
         <text class="m-l">🔤 字体大小</text>
@@ -122,6 +122,14 @@
           <view class="fs-opt {{fontScale === 'large' ? 'on' : ''}}" data-scale="large" bindtap="onSwitchFont">大字</view>
           <view class="fs-opt {{fontScale === 'normal' ? 'on' : ''}}" data-scale="normal" bindtap="onSwitchFont">标准</view>
         </view>
+      </view>
+      <view class="menu-row" hover-class="menu-row-hover" data-type="terms" bindtap="goLegal">
+        <text class="m-l">📄 用户服务协议</text>
+        <text class="menu-arrow">›</text>
+      </view>
+      <view class="menu-row" hover-class="menu-row-hover" data-type="privacy" bindtap="goLegal">
+        <text class="m-l">🔒 隐私政策</text>
+        <text class="menu-arrow">›</text>
       </view>
     </view>
 

@@ -1,0 +1,145 @@
+.legal-page {
+  padding-bottom: calc(48rpx + env(safe-area-inset-bottom));
+}
+
+.legal-hero {
+  background: linear-gradient(180deg, #1B4B91 0%, #235BB0 100%);
+  padding: 40rpx 40rpx 56rpx;
+  color: #FFFFFF;
+  border-bottom-left-radius: 40rpx;
+  border-bottom-right-radius: 40rpx;
+}
+
+.legal-title {
+  font-size: var(--fs-hero);
+  font-weight: 900;
+  letter-spacing: 2rpx;
+}
+
+.legal-sub {
+  margin-top: 14rpx;
+  font-size: var(--fs-md);
+  opacity: 0.9;
+}
+
+.legal-updated {
+  margin-top: 8rpx;
+  font-size: var(--fs-xs);
+  opacity: 0.75;
+}
+
+.legal-body {
+  padding: 28rpx 28rpx 0;
+}
+
+.legal-card {
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  padding: 36rpx 32rpx;
+  box-shadow: 0 4rpx 16rpx rgba(26, 35, 50, 0.04);
+}
+
+.sec + .sec {
+  margin-top: 40rpx;
+}
+
+.sec-title {
+  display: flex;
+  align-items: center;
+  gap: 14rpx;
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  color: var(--ink);
+  line-height: 1.45;
+}
+
+.sec-no {
+  flex: none;
+  width: 44rpx;
+  height: 44rpx;
+  border-radius: 12rpx;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 24rpx;
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.p {
+  margin-top: 16rpx;
+  font-size: var(--fs-md);
+  color: #33415A;
+  line-height: 1.85;
+}
+
+.contact-card {
+  margin-top: 24rpx;
+  background: #FFFFFF;
+  border: 2rpx solid #DCE7F7;
+  border-radius: 24rpx;
+  padding: 32rpx;
+  box-shadow: 0 4rpx 16rpx rgba(26, 35, 50, 0.04);
+}
+
+.contact-title {
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  color: var(--ink);
+  margin-bottom: 16rpx;
+}
+
+.contact-row {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 10rpx;
+  font-size: var(--fs-md);
+  line-height: 1.7;
+}
+
+.c-lbl {
+  flex: none;
+  width: 150rpx;
+  color: var(--muted);
+}
+
+.c-val {
+  flex: 1;
+  color: var(--ink);
+  font-weight: 600;
+  word-break: break-all;
+}
+
+/* 覆盖微信小程序 style:v2 下 button:not([size='mini']) 的默认宽度限制 */
+button.call-btn {
+  width: 100% !important;
+  margin: 30rpx 0 0;
+  padding: 0;
+  height: var(--btn-h);
+  line-height: var(--btn-h);
+  border-radius: 46rpx;
+  background: linear-gradient(135deg, #1B4B91 0%, #2B62B8 100%);
+  color: #FFFFFF;
+  font-size: var(--fs-lg);
+  font-weight: 800;
+  border: none;
+  box-shadow: 0 14rpx 28rpx rgba(27, 75, 145, 0.28);
+}
+
+button.call-btn::after {
+  border: none;
+}
+
+.call-btn-hover {
+  opacity: 0.92;
+  transform: scale(0.985);
+}
+
+.legal-foot {
+  margin: 28rpx 8rpx 0;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  text-align: center;
+  line-height: 1.6;
+}

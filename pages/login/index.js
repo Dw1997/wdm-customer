@@ -1,6 +1,8 @@
 const app = getApp();
-const { wechatLogin, wechatBindPhone } = require('../../services/shop');
+const { wechatLogin, wechatBindPhone, customerPasswordLogin } = require('../../services/shop');
 const { setTokens, getAccessToken } = require('../../utils/request');
+
+const AGREE_TIP = '请先阅读并勾选同意《用户服务协议》与《隐私政策》';
 
 function wxLoginCode() {
   return new Promise((resolve) => {
@@ -14,11 +16,14 @@ function wxLoginCode() {
 Page({
   data: {
     fontClass: 'font-large',
-    agreed: true,
+    agreed: false,
+    loginMode: 'phone',
+    accountPhone: '',
+    accountPassword: '',
     hasReferral: false,
     submitting: false,
     blockReason: '',
-    contactPhone: '13800138000'
+    contactPhone: '13330143106'
   },
 
   async onShow() {
@@ -57,10 +62,56 @@ Page({
     this.setData({ agreed: !this.data.agreed });
   },
 
+  onRequireAgree() {
+    wx.showToast({ title: AGREE_TIP, icon: 'none', duration: 2500 });
+  },
+
+  openLegal(e) {
+    const type = e.currentTarget.dataset.type === 'terms' ? 'terms' : 'privacy';
+    wx.navigateTo({ url: '/pages/legal/index?type=' + type });
+  },
+
+  switchLoginMode() {
+    if (this.data.submitting) return;
+    this.setData({
+      loginMode: this.data.loginMode === 'phone' ? 'password' : 'phone'
+    });
+  },
+
+  onPhoneInput(e) {
+    this.setData({ accountPhone: e.detail.value });
+  },
+
+  onPasswordInput(e) {
+    this.setData({ accountPassword: e.detail.value });
+  },
+
+  applyLoginResult(res) {
+    if (!res) return;
+    if (res.access_token) {
+      setTokens(res.access_token, res.refresh_token);
+    }
+    if (res.customer) {
+      app.globalData.customer = res.customer;
+      if (res.customer.status === 'login_disabled') {
+        this.setData({
+          blockReason: res.customer.reject_reason || '您的账号已被限制登录，请联系业务员核实。',
+          contactPhone: res.customer.sales_phone || this.data.contactPhone
+        });
+        return;
+      }
+    }
+    app.clearReferral();
+    wx.showToast({ title: '登录成功', icon: 'success' });
+    setTimeout(() => {
+      wx.switchTab({ url: '/pages/category/index' });
+    }, 600);
+  },
+
   async onGetPhoneNumber(e) {
     if (this.data.submitting) return;
     if (!this.data.agreed) {
-      wx.showToast({ title: '请先勾选同意用户协议与隐私政策', icon: 'none' });
+      this.onRequireAgree();
       return;
     }
 
@@ -73,7 +124,7 @@ Page({
     try {
       const loginCode = await wxLoginCode();
       if (!loginCode) {
-        wx.showToast({ title: '获取微信登录凭证失败，请重试', icon: 'none' });
+        wx.showToast({ title: '获取登录凭证失败，请重试', icon: 'none' });
         return;
       }
       const ref = app.getValidReferral() || {};
@@ -83,30 +134,47 @@ Page({
         sales_code: ref.sales_code || undefined,
         share_code: ref.share_code || undefined
       });
-      if (res && res.access_token) {
-        setTokens(res.access_token, res.refresh_token);
-      }
-      if (res && res.customer) {
-        app.globalData.customer = res.customer;
-        if (res.customer.status === 'login_disabled') {
-          this.setData({
-            blockReason: res.customer.reject_reason || '您的账号已被限制登录，请联系业务员核实。',
-            contactPhone: res.customer.sales_phone || this.data.contactPhone
-          });
-          return;
-        }
-      }
-      app.clearReferral();
-      wx.showToast({ title: '登录成功', icon: 'success' });
-      setTimeout(() => {
-        wx.switchTab({ url: '/pages/category/index' });
-      }, 600);
+      this.applyLoginResult(res);
     } catch (err) {
       if (err && err.code === 'phone_bound_other_wechat') {
         this.setData({
-          blockReason: '该手机号已绑定其他微信，请联系专属业务员为您解绑后重新登录。'
+          blockReason: '该手机号已绑定其他账号，请联系专属业务员为您解绑后重新登录。'
         });
       } else if (err && err.code === 'customer_login_disabled') {
+        const salesPhone = err.details && err.details.sales_phone;
+        this.setData({
+          blockReason: err.message || '您的账号已被限制登录，请联系业务员核实。',
+          contactPhone: salesPhone || this.data.contactPhone
+        });
+      }
+    } finally {
+      this.setData({ submitting: false });
+    }
+  },
+
+  async onPasswordLogin() {
+    if (this.data.submitting) return;
+    if (!this.data.agreed) {
+      this.onRequireAgree();
+      return;
+    }
+    const phone = (this.data.accountPhone || '').trim();
+    const password = this.data.accountPassword || '';
+    if (!/^1\d{10}$/.test(phone)) {
+      wx.showToast({ title: '请输入正确的手机号', icon: 'none' });
+      return;
+    }
+    if (!password) {
+      wx.showToast({ title: '请输入登录密码', icon: 'none' });
+      return;
+    }
+
+    this.setData({ submitting: true });
+    try {
+      const res = await customerPasswordLogin({ phone, password });
+      this.applyLoginResult(res);
+    } catch (err) {
+      if (err && err.code === 'customer_login_disabled') {
         const salesPhone = err.details && err.details.sales_phone;
         this.setData({
           blockReason: err.message || '您的账号已被限制登录，请联系业务员核实。',

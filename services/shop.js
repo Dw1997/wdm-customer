@@ -151,6 +151,15 @@ function wechatBindPhone(payload) {
   });
 }
 
+function customerPasswordLogin(payload) {
+  return request({
+    url: '/auth/customer-password-login',
+    method: 'POST',
+    data: payload,
+    skipAuth: true
+  });
+}
+
 module.exports = {
   getCategories,
   getProducts,
@@ -174,5 +183,6 @@ module.exports = {
   getMyCredit,
   getMyStatements,
   wechatLogin,
-  wechatBindPhone
+  wechatBindPhone,
+  customerPasswordLogin
 };

@@ -31,21 +31,60 @@
     <!-- 正常登录卡 -->
     <view wx:else class="login-card">
       <view class="card-heading">欢迎使用味都美商城</view>
-      <view class="card-desc">使用微信绑定手机号，快速同步您的专属批发价</view>
+      <view class="card-desc">快捷绑定手机号，同步您的专属批发价</view>
 
-      <button
-        class="wx-btn {{submitting ? 'wx-btn-loading' : ''}}"
-        hover-class="wx-btn-hover"
-        open-type="getPhoneNumber"
-        bindgetphonenumber="onGetPhoneNumber"
-        disabled="{{submitting}}"
-      >
-        <view class="wx-icon">
-          <view class="wx-bubble-lg"></view>
-          <view class="wx-bubble-sm"></view>
+      <!-- 手机号快捷登录 -->
+      <block wx:if="{{loginMode === 'phone'}}">
+        <button
+          wx:if="{{!agreed}}"
+          class="login-btn"
+          hover-class="login-btn-hover"
+          bindtap="onRequireAgree"
+        >手机号快捷登录</button>
+        <button
+          wx:else
+          class="login-btn {{submitting ? 'login-btn-loading' : ''}}"
+          hover-class="login-btn-hover"
+          open-type="getPhoneNumber"
+          bindgetphonenumber="onGetPhoneNumber"
+          disabled="{{submitting}}"
+        >{{submitting ? '正在登录...' : '手机号快捷登录'}}</button>
+      </block>
+
+      <!-- 账号密码登录 -->
+      <block wx:else>
+        <view class="form">
+          <view class="field">
+            <text class="field-label">手机号</text>
+            <input
+              class="field-input"
+              type="number"
+              maxlength="11"
+              value="{{accountPhone}}"
+              placeholder="请输入登记的手机号"
+              placeholder-class="field-placeholder"
+              bindinput="onPhoneInput"
+            />
+          </view>
+          <view class="field">
+            <text class="field-label">密码</text>
+            <input
+              class="field-input"
+              password="{{true}}"
+              value="{{accountPassword}}"
+              placeholder="请输入登录密码"
+              placeholder-class="field-placeholder"
+              bindinput="onPasswordInput"
+            />
+          </view>
         </view>
-        <text class="wx-btn-text">{{submitting ? '正在登录...' : '微信手机号一键登录'}}</text>
-      </button>
+        <button
+          class="login-btn {{submitting ? 'login-btn-loading' : ''}}"
+          hover-class="login-btn-hover"
+          bindtap="onPasswordLogin"
+          disabled="{{submitting}}"
+        >{{submitting ? '正在登录...' : '登录'}}</button>
+      </block>
 
       <view class="agree-row" bindtap="toggleAgree">
         <view class="chk {{agreed ? 'on' : ''}}">
@@ -53,10 +92,14 @@
         </view>
         <view class="agree-txt">
           <text>我已阅读并同意</text>
-          <text class="agree-link">《用户服务协议》</text>
+          <text class="agree-link" data-type="terms" catchtap="openLegal">《用户服务协议》</text>
           <text>与</text>
-          <text class="agree-link">《隐私政策》</text>
+          <text class="agree-link" data-type="privacy" catchtap="openLegal">《隐私政策》</text>
         </view>
+      </view>
+
+      <view class="mode-switch" bindtap="switchLoginMode">
+        <text>{{loginMode === 'phone' ? '账号密码登录' : '返回手机号快捷登录'}}</text>
       </view>
 
       <view class="divider"></view>

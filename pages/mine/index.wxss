@@ -390,6 +390,16 @@
   color: var(--muted);
 }
 
+.menu-arrow {
+  font-size: 42rpx;
+  line-height: 1;
+  color: #A9B6C9;
+}
+
+.menu-row-hover {
+  opacity: 0.65;
+}
+
 .font-switch {
   display: inline-flex;
   background: var(--bg);
