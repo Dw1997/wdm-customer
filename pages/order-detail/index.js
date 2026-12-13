@@ -1,6 +1,7 @@
 const app = getApp();
-const { getOrderDetail, cancelOrder, addCartItem } = require('../../services/shop');
+const { getOrderDetail, getWxPayStatus, cancelOrder, addCartItem } = require('../../services/shop');
 const { generateIdempotencyKey } = require('../../utils/step');
+const { hasToken } = require('../../utils/request');
 const { thumbImage } = require('../../utils/image');
 const { payOrders } = require('../../utils/wxpay');
 
@@ -23,6 +24,7 @@ Page({
   data: {
     fontClass: 'font-large',
     orderId: 0,
+    outTradeNo: '',
     customer: {},
     order: { items: [], returns: [] },
     statusLabel: '',
@@ -42,7 +44,20 @@ Page({
   },
 
   onLoad(options) {
-    this.setData({ orderId: Number(options.id) || 501 });
+    const rawOutTradeNo = (options && options.out_trade_no) || '';
+    let outTradeNo = '';
+    if (rawOutTradeNo) {
+      try {
+        outTradeNo = decodeURIComponent(rawOutTradeNo).trim();
+      } catch (e) {
+        outTradeNo = String(rawOutTradeNo).trim();
+      }
+    }
+    this._loginPrompted = false;
+    this.setData({
+      orderId: Number(options && options.id) || 0,
+      outTradeNo
+    });
   },
 
   async onShow() {
@@ -50,7 +65,42 @@ Page({
       fontClass: app.globalData.fontClass,
       customer: app.globalData.customer || {}
     });
+    await app.ensureSilentLogin();
+    if (!hasToken()) {
+      if (!this._loginPrompted) {
+        this._loginPrompted = true;
+        wx.navigateTo({ url: '/pages/login/index' });
+      } else {
+        wx.switchTab({ url: '/pages/order-list/index' });
+      }
+      return;
+    }
+    if (app.globalData.customer && this.data.customer !== app.globalData.customer) {
+      this.setData({ customer: app.globalData.customer });
+    }
+    if (!this.data.orderId && this.data.outTradeNo) {
+      const resolvedId = await this.resolveOrderIdByOutTradeNo(this.data.outTradeNo);
+      if (!resolvedId) {
+        wx.switchTab({ url: '/pages/order-list/index' });
+        return;
+      }
+      this.setData({ orderId: resolvedId });
+    }
+    if (!this.data.orderId) {
+      wx.switchTab({ url: '/pages/order-list/index' });
+      return;
+    }
     await this.loadDetail();
+  },
+
+  async resolveOrderIdByOutTradeNo(outTradeNo) {
+    try {
+      const st = await getWxPayStatus(outTradeNo);
+      const ids = ((st && st.order_ids) || []).map((id) => Number(id)).filter((id) => id > 0);
+      return ids.length === 1 ? ids[0] : 0;
+    } catch (e) {
+      return 0;
+    }
   },
 
   async loadDetail() {
