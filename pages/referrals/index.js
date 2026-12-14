@@ -122,7 +122,7 @@ Page({
     const code = (this.data.shareInfo && this.data.shareInfo.share_code) || '';
     const title =
       (this.data.shareInfo && this.data.shareInfo.share_text) ||
-      '味都美副食老客户推荐，扫码看批发价直接下单';
+      '味都美副食好物推荐，扫码享会员专属价直接下单';
     return {
       title,
       path: code ? '/pages/category/index?r=' + code : '/pages/category/index'

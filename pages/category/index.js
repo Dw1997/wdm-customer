@@ -175,7 +175,7 @@ Page({
     if (!hasToken()) {
       app.globalData.customer = null;
       this.setData({
-        noticeText: '登录后查看您的专属批发价',
+        noticeText: '登录后查看您的会员专属价',
         showLoginBtn: true
       });
       this.applyCartData(null);
@@ -196,7 +196,7 @@ Page({
     let noticeText = '';
     let showLoginBtn = false;
     if (!profile) {
-      noticeText = '登录后查看您的专属批发价';
+      noticeText = '登录后查看您的会员专属价';
       showLoginBtn = true;
     } else if (profile.status === 'pending') {
       noticeText = '您的账号正在审核中，通过后可看价下单';

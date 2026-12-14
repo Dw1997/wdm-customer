@@ -145,7 +145,7 @@ Page({
   onLogout() {
     wx.showModal({
       title: '退出登录',
-      content: '退出后将无法查看专属批发价与欠款，确定退出吗？',
+      content: '退出后将无法查看会员专属价与订单账单，确定退出吗？',
       success: (res) => {
         if (!res.confirm) return;
         clearTokens();
@@ -165,7 +165,7 @@ Page({
   onShareAppMessage() {
     const code = this.data.shareInfo.share_code || '';
     return {
-      title: this.data.shareInfo.share_text || '味都美副食老客户推荐，扫码看批发价',
+      title: this.data.shareInfo.share_text || '味都美副食好物推荐，扫码享会员专属价',
       path: code ? '/pages/login/index?r=' + code : '/pages/category/index'
     };
   }

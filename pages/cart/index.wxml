@@ -8,7 +8,7 @@
 
   <view wx:else class="cart-body">
     <view class="top-bar">
-      <text class="tip-txt">价格已按您今日最新批发价实时计算</text>
+      <text class="tip-txt">价格已按您今日最新会员价实时计算</text>
       <view class="manage-btn {{managing ? 'on' : ''}}" bindtap="toggleManage">{{managing ? '完成' : '管理'}}</view>
     </view>
 

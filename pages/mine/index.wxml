@@ -16,7 +16,7 @@
       <view class="avatar">👤</view>
       <view class="p-info">
         <view class="p-name">点击登录 / 绑定手机号 ›</view>
-        <view class="p-phone">登录后查看专属批发价、欠款与订单</view>
+        <view class="p-phone">登录后查看会员专属价、账单与订单</view>
       </view>
     </view>
   </view>

@@ -7,8 +7,8 @@
       <view class="logo-wrap">
         <view class="logo">味</view>
       </view>
-      <view class="brand-title">味都美副食批发</view>
-      <view class="brand-sub">老客户自助看价 · 一键复单 · 挂账对账</view>
+      <view class="brand-title">味都美副食商城</view>
+      <view class="brand-sub">会员自助看价 · 一键复购 · 订单查询</view>
       <view wx:if="{{hasReferral}}" class="ref-tag">
         <view class="ref-dot"></view>
         <text>已识别专属推广码 · 绑定后自动关联业务员</text>
@@ -31,7 +31,7 @@
     <!-- 正常登录卡 -->
     <view wx:else class="login-card">
       <view class="card-heading">欢迎使用味都美商城</view>
-      <view class="card-desc">快捷绑定手机号，同步您的专属批发价</view>
+      <view class="card-desc">快捷绑定手机号，同步您的会员专属价</view>
 
       <!-- 手机号快捷登录 -->
       <block wx:if="{{loginMode === 'phone'}}">

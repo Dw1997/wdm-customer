@@ -42,10 +42,10 @@
     "disableUseStrict": false,
     "useCompilerPlugins": false,
     "condition": false,
-    "swc": false,
-    "disableSWC": true,
-    "ignoreDevUnusedFiles": true,
-    "ignoreUploadUnusedFiles": true
+    "swc": true,
+    "disableSWC": false,
+    "ignoreDevUnusedFiles": false,
+    "ignoreUploadUnusedFiles": false
   },
   "condition": {},
   "editorSetting": {
