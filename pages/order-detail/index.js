@@ -39,6 +39,7 @@ Page({
     payableAmountText: '0.00',
     paidAmountText: '0.00',
     unpaidAmountText: '0.00',
+    unpaidAmount: 0,
     canPay: false,
     paying: false
   },
@@ -142,6 +143,7 @@ Page({
       payableAmountText: payable.toFixed(2),
       paidAmountText: Number(o.paid_amount || 0).toFixed(2),
       unpaidAmountText: Number(o.unpaid_amount || 0).toFixed(2),
+      unpaidAmount: Number(o.unpaid_amount || 0),
       canPay: Boolean(o.can_pay) && Number(o.unpaid_amount || 0) > 0
     });
   },

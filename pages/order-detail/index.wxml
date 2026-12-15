@@ -3,7 +3,7 @@
   <view class="hero hero-{{order.status}}">
     <view class="hero-big">{{statusLabel}}</view>
     <view wx:if="{{order.status === 'pending_approval'}}" class="hero-sub">
-      由于额度受限，您的订单正在审批；直接微信支付本单可免审批立即发货
+      {{canPay ? '由于额度受限，您的订单正在审批；直接微信支付本单可免审批立即发货' : '由于额度受限，您的订单正在审批，请联系业务员了解进度'}}
     </view>
     <view wx:elif="{{order.status === 'rejected'}}" class="hero-sub">
       未通过原因：{{order.reject_reason || '请联系业务员了解详情'}}
@@ -66,7 +66,7 @@
       <view wx:if="{{discountAmount > 0}}" class="kv"><text class="k">抹零金额</text><text class="v green">-¥{{discountAmountText}}</text></view>
       <view class="kv"><text class="k">本单应付</text><text class="v price-text">¥{{payableAmountText}}</text></view>
       <view class="kv"><text class="k">付款状态</text><text class="v">{{payLabel}}（已付 ¥{{paidAmountText}}）</text></view>
-      <view wx:if="{{canPay}}" class="kv"><text class="k">剩余待付</text><text class="v price-text">¥{{unpaidAmountText}}</text></view>
+      <view wx:if="{{unpaidAmount > 0}}" class="kv"><text class="k">剩余待付</text><text class="v price-text">¥{{unpaidAmountText}}</text></view>
     </view>
 
     <!-- 订单信息 -->

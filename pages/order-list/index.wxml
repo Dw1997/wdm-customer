@@ -17,7 +17,7 @@
   <view class="list-wrap">
     <view wx:if="{{!isLoggedIn}}" class="empty-state">
       <view class="empty-title">登录后查看您的订单</view>
-      <view class="empty-desc">绑定手机号即可查询历史订单与在线支付</view>
+      <view class="empty-desc">绑定手机号即可查询历史订单与配送进度</view>
       <view class="btn-primary" style="display:inline-block;padding:0 64rpx;margin-top:24rpx;" bindtap="goLogin">去登录</view>
     </view>
 
@@ -36,7 +36,7 @@
       <!-- 审批中大号置顶横幅 -->
       <view wx:if="{{item.status === 'pending_approval'}}" class="appr-banner">
         <text class="appr-big">审批中</text>
-        <text class="appr-step">直接微信支付可免审批发货</text>
+        <text class="appr-step">{{item.can_pay ? '直接微信支付可免审批发货' : (item.approval_stage || '等待审核')}}</text>
       </view>
 
       <view class="o-body">
