@@ -45,7 +45,7 @@ Page({
       if (res && !res.need_bind_phone && res.access_token) {
         setTokens(res.access_token, res.refresh_token);
         if (res.customer) app.globalData.customer = res.customer;
-        wx.switchTab({ url: '/pages/category/index' });
+        this.navigateAfterLogin();
       }
     } catch (err) {
       if (err && err.code === 'customer_login_disabled') {
@@ -104,8 +104,17 @@ Page({
     app.clearReferral();
     wx.showToast({ title: '登录成功', icon: 'success' });
     setTimeout(() => {
-      wx.switchTab({ url: '/pages/category/index' });
+      this.navigateAfterLogin();
     }, 600);
+  },
+
+  navigateAfterLogin() {
+    const pages = getCurrentPages();
+    if (pages.length > 1) {
+      wx.navigateBack({ delta: 1 });
+    } else {
+      wx.switchTab({ url: '/pages/category/index' });
+    }
   },
 
   async onGetPhoneNumber(e) {
