@@ -1,6 +1,6 @@
 const { getFontClass, getFontScale, setFontScale } = require('./utils/font');
 const { getCart, wechatLogin } = require('./services/shop');
-const { hasToken, setTokens } = require('./utils/request');
+const { hasToken, setTokens, isManualLogout } = require('./utils/request');
 
 const REF_KEY = 'wdm_referral_info';
 const REF_TTL_MS = 7 * 24 * 60 * 60 * 1000;
@@ -40,7 +40,7 @@ App({
    * 已绑定微信的老客户自动拿到令牌进入正常态；未绑定或失败则维持游客浏览态。
    */
   async ensureSilentLogin() {
-    if (hasToken() || this._silentLoginDone) return hasToken();
+    if (hasToken() || this._silentLoginDone || isManualLogout()) return hasToken();
     if (!this._silentLoginPromise) {
       this._silentLoginPromise = (async () => {
         try {

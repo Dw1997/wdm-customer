@@ -3,6 +3,7 @@ const { generateIdempotencyKey } = require('./step');
 
 const TOKEN_KEY = 'wdm_access_token';
 const REFRESH_KEY = 'wdm_refresh_token';
+const MANUAL_LOGOUT_KEY = 'wdm_manual_logout';
 
 const ERROR_MESSAGES = {
   customer_order_disabled: '您的账户暂不能下单，请联系业务员',
@@ -28,6 +29,19 @@ function hasToken() {
 function setTokens(accessToken, refreshToken) {
   if (accessToken) wx.setStorageSync(TOKEN_KEY, accessToken);
   if (refreshToken) wx.setStorageSync(REFRESH_KEY, refreshToken);
+  if (accessToken || refreshToken) wx.removeStorageSync(MANUAL_LOGOUT_KEY);
+}
+
+function isManualLogout() {
+  return Boolean(wx.getStorageSync(MANUAL_LOGOUT_KEY));
+}
+
+function setManualLogout(flag) {
+  if (flag) {
+    wx.setStorageSync(MANUAL_LOGOUT_KEY, true);
+  } else {
+    wx.removeStorageSync(MANUAL_LOGOUT_KEY);
+  }
 }
 
 function clearTokens() {
@@ -183,5 +197,7 @@ module.exports = {
   hasToken,
   setTokens,
   clearTokens,
+  isManualLogout,
+  setManualLogout,
   ERROR_MESSAGES
 };

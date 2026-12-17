@@ -1,6 +1,6 @@
 const app = getApp();
 const { wechatLogin, wechatBindPhone, customerPasswordLogin } = require('../../services/shop');
-const { setTokens, getAccessToken } = require('../../utils/request');
+const { setTokens, getAccessToken, isManualLogout } = require('../../utils/request');
 
 const AGREE_TIP = '请先阅读并勾选同意《用户服务协议》与《隐私政策》';
 
@@ -32,7 +32,7 @@ Page({
       fontClass: app.globalData.fontClass,
       hasReferral: !!(ref && (ref.sales_code || ref.share_code))
     });
-    if (!getAccessToken()) {
+    if (!getAccessToken() && !isManualLogout()) {
       await this.trySilentWechatLogin();
     }
   },

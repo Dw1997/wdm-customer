@@ -1,6 +1,6 @@
 const app = getApp();
 const { getProfile, getShareCode } = require('../../services/shop');
-const { clearTokens, hasToken } = require('../../utils/request');
+const { clearTokens, hasToken, setManualLogout } = require('../../utils/request');
 
 function fmtMoney(val) {
   const n = Number(val || 0);
@@ -149,6 +149,8 @@ Page({
       success: (res) => {
         if (!res.confirm) return;
         clearTokens();
+        setManualLogout(true);
+        app._silentLoginDone = true;
         app.globalData.customer = null;
         wx.removeTabBarBadge({ index: 1 });
         this.setData({
