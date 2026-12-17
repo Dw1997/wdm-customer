@@ -100,7 +100,13 @@
           <text>{{prevLoading ? '正在加载上一分类：' + prevCatName + '...' : '↑ 上一分类：' + prevCatName + '（上滑或点击查看）'}}</text>
         </view>
 
-        <view wx:if="{{!streamLoading && !sections.length}}" class="empty-state">
+        <view wx:if="{{(initLoading || streamLoading) && !sections.length}}" class="list-footer">加载中...</view>
+        <view wx:elif="{{loadError && !sections.length}}" class="empty-state">
+          <view class="empty-title">商品加载失败</view>
+          <view class="empty-desc">请检查网络后重试</view>
+          <view class="retry-btn" bindtap="onRetryLoadCategories">重新加载</view>
+        </view>
+        <view wx:elif="{{!sections.length}}" class="empty-state">
           <view class="empty-title">暂无上架商品</view>
           <view class="empty-desc">可联系业务员咨询</view>
         </view>
@@ -158,8 +164,7 @@
           <view wx:if="{{sec.loading}}" class="list-footer">加载中...</view>
         </view>
 
-        <view wx:if="{{streamLoading && !sections.length}}" class="list-footer">加载中...</view>
-        <view wx:elif="{{sections.length && streamHasMore}}" class="list-footer">
+        <view wx:if="{{sections.length && streamHasMore}}" class="list-footer">
           {{streamLoading ? '正在加载更多商品...' : '继续下滑查看更多分类'}}
         </view>
         <view wx:elif="{{sections.length && !streamHasMore}}" class="list-footer">已浏览全部分类商品</view>

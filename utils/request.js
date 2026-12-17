@@ -129,12 +129,15 @@ async function request({
     headers['Idempotency-Key'] = effectiveIdempotencyKey;
   }
 
-  const res = await rawRequest({
+  const reqOptions = {
     url: getBaseUrl() + url,
     method,
-    data,
     header: headers
-  });
+  };
+  if (data !== null && data !== undefined) {
+    reqOptions.data = data;
+  }
+  const res = await rawRequest(reqOptions);
 
   if (res.statusCode === 401 && !skipAuth) {
     if (!_retried && url !== '/auth/refresh') {

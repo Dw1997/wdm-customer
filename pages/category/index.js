@@ -21,8 +21,10 @@ Page({
     subCategories: [],
     activeSubCatId: '',
     keyword: '',
-    paneTitle: '★ 常购商品',
-    paneSub: '常买置顶',
+    paneTitle: '全部商品',
+    paneSub: '',
+    initLoading: true,
+    loadError: false,
 
     // 无级分类流状态
     isFilterMode: false,
@@ -264,6 +266,7 @@ Page({
   },
 
   async loadCategories() {
+    this.setData({ initLoading: true, loadError: false });
     try {
       const res = await getCategories();
       const list = [];
@@ -287,7 +290,9 @@ Page({
         categories: list,
         keyword: '',
         activeSubCatId: '',
-        isFilterMode: false
+        isFilterMode: false,
+        initLoading: false,
+        loadError: false
       });
 
       if (!list.length) {
@@ -309,10 +314,21 @@ Page({
       this.setData({
         categories: [],
         sections: [],
+        activeCatId: '',
+        activeCatNavId: '',
+        subCategories: [],
+        paneTitle: '全部商品',
+        paneSub: '',
         streamHasMore: false,
-        streamLoading: false
+        streamLoading: false,
+        initLoading: false,
+        loadError: true
       });
     }
+  },
+
+  onRetryLoadCategories() {
+    this.loadCategories();
   },
 
   async initStreamFrom(startIdx) {

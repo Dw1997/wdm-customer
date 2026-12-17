@@ -257,6 +257,16 @@
   font-weight: 700;
 }
 
+.retry-btn {
+  display: inline-block;
+  padding: 16rpx 48rpx;
+  border-radius: 32rpx;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
 .g-card {
   display: flex;
   gap: 16rpx;
