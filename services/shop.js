@@ -85,24 +85,28 @@ function cancelOrder(orderId, idempotencyKey) {
   });
 }
 
-function createWxPayPrepay(orderIds, idempotencyKey) {
-  return request({
+function createWxPayPrepay(orderIds, idempotencyKey, wxCode) {
+  const options = {
     url: '/shop/wx-pay/prepay',
     method: 'POST',
     data: { order_ids: orderIds },
     idempotent: true,
     idempotencyKey
-  });
+  };
+  if (wxCode) options.header = { 'X-Wx-Code': wxCode };
+  return request(options);
 }
 
-function createWxPayCheckout(payload, idempotencyKey) {
-  return request({
+function createWxPayCheckout(payload, idempotencyKey, wxCode) {
+  const options = {
     url: '/shop/wx-pay/checkout',
     method: 'POST',
     data: payload,
     idempotent: true,
     idempotencyKey
-  });
+  };
+  if (wxCode) options.header = { 'X-Wx-Code': wxCode };
+  return request(options);
 }
 
 function getWxPayStatus(outTradeNo) {

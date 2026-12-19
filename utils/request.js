@@ -114,13 +114,14 @@ async function request({
   url,
   method = 'GET',
   data = null,
+  header = null,
   idempotent = false,
   idempotencyKey = '',
   silent = false,
   skipAuth = false,
   _retried = false
 }) {
-  const headers = { 'Content-Type': 'application/json' };
+  const headers = { 'Content-Type': 'application/json', ...(header || {}) };
   const token = skipAuth ? '' : getAccessToken();
   if (token) headers.Authorization = 'Bearer ' + token;
   let effectiveIdempotencyKey = '';
@@ -147,6 +148,7 @@ async function request({
           url,
           method,
           data,
+          header,
           idempotent,
           idempotencyKey: effectiveIdempotencyKey,
           silent,

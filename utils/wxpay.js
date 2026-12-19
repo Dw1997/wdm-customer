@@ -1,18 +1,47 @@
 const { createWxPayPrepay, createWxPayCheckout, getWxPayStatus } = require('../services/shop');
 const { generateIdempotencyKey } = require('./step');
 
+function getFreshWxLoginCode() {
+  return new Promise((resolve) => {
+    if (typeof wx.login !== 'function') {
+      console.warn('[wxpay] wx.login not supported');
+      resolve('');
+      return;
+    }
+    wx.login({
+      success: (res) => resolve((res && res.code) || ''),
+      fail: (err) => {
+        console.warn('[wxpay] wx.login fail:', err);
+        resolve('');
+      }
+    });
+  });
+}
+
 function requestWechatPayment(payParams) {
   return new Promise((resolve, reject) => {
-    wx.requestPayment({
-      timeStamp: payParams.timeStamp,
-      nonceStr: payParams.nonceStr,
-      package: payParams.package,
-      signType: payParams.signType || 'RSA',
-      paySign: payParams.paySign,
+    if (typeof wx.requestCommonPayment !== 'function') {
+      const err = new Error('当前微信版本过低，请升级微信后重试');
+      err.errMsg = '当前微信版本过低，请升级微信后重试';
+      reject(err);
+      return;
+    }
+    wx.requestCommonPayment({
+      mode: payParams.mode || 'retail_pay_goods',
+      signData: payParams.signData,
+      paySig: payParams.paySig,
+      signature: payParams.signature,
       success: resolve,
       fail: reject
     });
   });
+}
+
+function isPaymentCancelled(err) {
+  return (
+    ((err && err.errMsg) || '').toLowerCase().includes('cancel') ||
+    Number(err && err.errCode) === -2
+  );
 }
 
 function sleep(ms) {
@@ -50,7 +79,8 @@ async function payOrders(orderIds) {
   wx.showLoading({ title: '正在发起支付...', mask: true });
   let prepay = null;
   try {
-    prepay = await createWxPayPrepay(ids, generateIdempotencyKey());
+    const wxCode = await getFreshWxLoginCode();
+    prepay = await createWxPayPrepay(ids, generateIdempotencyKey(), wxCode);
   } finally {
     wx.hideLoading();
   }
@@ -63,9 +93,8 @@ async function payOrders(orderIds) {
   try {
     await requestWechatPayment(prepay.pay_params);
   } catch (err) {
-    console.error('[wxpay] requestPayment fail:', err);
-    const msg = (err && err.errMsg) || '';
-    if (msg.includes('cancel')) {
+    console.error('[wxpay] requestCommonPayment fail:', err);
+    if (isPaymentCancelled(err)) {
       wx.showToast({ title: '已取消支付，可在订单列表继续付款', icon: 'none', duration: 2400 });
       return { paid: false, cancelled: true };
     }
@@ -97,7 +126,8 @@ async function payCheckout(payload, idempotencyKey) {
   wx.showLoading({ title: '正在发起支付...', mask: true });
   let prepay = null;
   try {
-    prepay = await createWxPayCheckout(payload, idempotencyKey || generateIdempotencyKey());
+    const wxCode = await getFreshWxLoginCode();
+    prepay = await createWxPayCheckout(payload, idempotencyKey || generateIdempotencyKey(), wxCode);
   } finally {
     wx.hideLoading();
   }
@@ -109,9 +139,8 @@ async function payCheckout(payload, idempotencyKey) {
   try {
     await requestWechatPayment(prepay.pay_params);
   } catch (err) {
-    console.error('[wxpay] checkout requestPayment fail:', err);
-    const msg = (err && err.errMsg) || '';
-    if (msg.includes('cancel')) {
+    console.error('[wxpay] checkout requestCommonPayment fail:', err);
+    if (isPaymentCancelled(err)) {
       return { paid: false, cancelled: true };
     }
     wx.showToast({ title: '调起微信支付失败，请重试', icon: 'none' });
